@@ -53,6 +53,7 @@ for what was and was not checked.
 | Pause | Ctrl+P | Stop the whole phone, or let it go on; see below |
 | Export phone... | | Shut down, then export to a new ZIP file |
 | Switch phone... | | Shut down, then show the list of phones |
+| Start another phone... | | Show the list of phones and start one more; this one keeps running |
 | Shut down | | Close through the shutdown confirmation |
 
 **Pause** stops the virtual phone's processors and keeps everything as it is. Paused, the emulator used 0.02 processor cores instead of several, but it keeps its memory (9 to 10 GB here). Press Ctrl+P again and iOS goes on from the same picture; the clock is set again. Measured on 2026-12-07 with one phone, paused for up to three minutes; longer pauses have not been tested. A paused phone is woken to shut down when Windows shuts down (next section).
@@ -180,17 +181,41 @@ double-click one to start it. **Phones** in the Start menu always shows the list
 |---|---|
 | Start | Start the selected phone |
 | Make a phone... | [Make](phone-folder.md) an iPhone 16, an iPhone Duo or an iPad mini |
+| Copy this phone... | Make a [second phone](#a-second-phone-from-one-you-have) from the selected one, which must be shut down (from 0.5.71) |
 | Add a phone folder... | Add a phone folder that is already on this PC |
 | Open an exported phone... | Unpack a phone from [another PC](move-to-another-pc.md) and add it |
 | Remove from list | Forget the phone; its files stay where they are |
+| Two phones at once | Give each phone half of the fast processor cores from its next start, for running two of them (from 0.5.69) |
 
-**Phone > Switch phone...** shuts the running phone down and shows the list. One phone runs at a time.
+**Phone > Switch phone...** shuts the running phone down and shows the list. **Phone > Start another
+phone...** shows it with this phone left running; phones that run are marked **(running)**. See
+[Several phones at once](../command-line.md#several-phones-at-once) for what each one takes.
 A phone whose folder or drive is missing is shown as **(not found)**.
 
 From the install folder, this starts a phone and adds it to the list:
 
 ```powershell
 .\vphone.cmd -VM "C:\vphone\ios27"
+```
+
+## A second phone from one you have
+
+From 0.5.71, **Copy this phone...** in the list of phones makes a second phone without installing iOS again.
+Shut the phone down, select it, click **Copy this phone...** and choose a new folder on an NTFS drive. On the test PC this
+took 14 seconds for a phone of 20 GB on an NVMe drive; a hard disk takes minutes. The copy is then in the list.
+
+- The copy has everything the phone has: apps, data, settings, signed-in accounts, and the keys that protect its data.
+  Treat it as private as the phone itself.
+- It gets a device identity of its own (ECID), so iOS and tools on the PC take it for another device. The serial number is
+  `vphone-1337` on every phone.
+- To have a clean phone to copy from, copy a phone right after its first start, before you add anything, and leave
+  that copy alone.
+- Two phones signed in to one Apple Account were not tried.
+
+From a command line:
+
+```powershell
+.\vphone.cmd -VM "C:\vphone\ios27" -CopyTo "C:\vphone\second"
 ```
 
 ## Move a phone to another PC

@@ -2,6 +2,144 @@
 
 ## Unreleased
 
+## 0.5.71 — 2026-12-24
+
+### Added
+
+- **Copy this phone...** in the list of phones, or `-VM <phone> -CopyTo <new folder>`: a second phone from one that is
+  already made, without installing iOS again. The copy has the same apps, data and signed-in accounts and gets a
+  device identity (ECID) of its own; both can run at once. The phone must be shut down, and the copy takes the space that the phone
+  uses, about 20 GB for a new one. A cancelled or failed copy leaves nothing behind. See
+  [A second phone from one you have](docs/guide/daily-use.md#a-second-phone-from-one-you-have).
+
+### Fixed
+
+- **Phone > Export phone...** could leave out what the phone had written last. The export asks Windows which parts of the
+  disk hold data, and on a busy drive Windows named parts as empty whose data was still in memory; they were exported
+  as zeros. The data is now written out first. It was seen with a test file that was written a moment before, not with a phone:
+  iOS writes its data out when it shuts down. An export that was opened and works is fine; if in doubt, export again.
+- The uninstaller left `vphone-glfix.ps1` behind (since 0.5.59).
+
+Checked on 2026-12-24 on the test PC (i9-14900F, RTX 4080 SUPER, phones on an NVMe drive):
+- An iPhone 16 (iOS 27.0.1, 19 GB) and an iPhone Duo (iOS 27.1, 20 GB), both used before, were copied in 14 seconds each.
+  Making another phone of a model takes about 23 minutes there with the firmware kept, and its first start 7 or 8 more.
+- The copies started like the originals (25 and 30 seconds until iOS answered), with all 258 and 260 apps. 16 of iOS's own
+  apps were opened on a copy of each, and nothing crashed. An iPhone 16 ran beside its copy, made with the trial
+  version of the same steps.
+- The start log of each copy names the new ECID. The UDID, which iOS computes from it, was not read. The serial number and the network
+  card's address are the same on every phone this project makes.
+- On a busy drive, with a test disk written a moment before, exports or copies lacked data in 4 of 6 runs without the fix
+  and in none of 14 with it.
+- Not tried: an Apple Account signed in on both phones, an iPad mini, a drive that is not NTFS (a copy to one is refused).
+
+## 0.5.70 — 2026-12-24
+
+### Fixed
+
+- Making a phone, and running one, on a processor without AVX: Intel's before Sandy Bridge (2011), and newer Pentium and
+  Celeron models. The emulator used an instruction that such a processor does not have and ended. The restore tool only said
+  "Device did not reconnect in DFU or recovery mode", three times over (issue 58, a Xeon E5645). One place of the translator
+  asked whether vector instructions could be made and got a yes without a look at the processor.
+- When the emulator crashes while a phone is made, the maker says so at once, with its last words. Before, it waited
+  minutes for a device that could not come back.
+- Needs the new WSL tools archive, which the maker fetches by itself.
+
+### Changed
+
+- The app says that making a phone takes about an hour on the test PC. It said a few hours, which is no longer so.
+- Documentation: the README, the site's home page, the roadmap and the guide describe 0.5.69 as it is; how long it takes to
+  make a phone, part by part; and what was checked about Microsoft Defender removing the installer (issue 64).
+
+Checked on 2026-12-24 on the test PC (i9-14900F, RTX 4080 SUPER), as no PC without AVX is here:
+- The fault was made to happen: 0.5.67's tools stopped at the reporter's last line under an emulated Westmere processor
+  (the E5645's generation). The new ones went on.
+- 42 sets of 300 random routines of vector, floating-point and integer code gave the same results as on the i9: 12 under an
+  emulated Westmere, 30 with the emulator told to leave AVX out (`VPHONE_TEST_NO_AVX=1`). The first 8 also under an emulated
+  Sandy Bridge and Haswell.
+- With AVX left out, an iPhone Duo with iOS 27.1 was made from nothing and started on Windows (its first start took 12 minutes, against 8 with AVX); all 260 apps were there. Settings and Calculator took about 13 seconds to open, where another iPhone Duo with AVX needed 2 for Calculator.
+- With the released tools as they are, an iPhone 16 with iOS 27.0.1 was made from nothing and started (first start 7 and a half minutes, all 258 apps there, 16 apps opened).
+A real processor of that age is several times slower than the test PC. How a phone runs on one is not known.
+
+## 0.5.69 — 2026-12-24
+
+### Added
+
+- Several phones can run at once, each from its own folder: **Phone > Start another phone...**, or the launcher with
+  the other phone's `-VM`. `-ListRunning` shows them, `-Stop -VM` stops one, `-StopAll` all. A phone
+  that already runs, or whose disk is in use, is not started a second time. By bboytech (pull request 63).
+- **Two phones at once** in the list of phones, the same as `-Phones 2` on the command line: each phone gets half of
+  the fast processor cores from its next start. Without it the first phone takes up to eight fast cores and
+  the next one gets the slower ones; the launcher now asks before it starts such a phone.
+- The warning about too little memory for one more phone also counts what a phone that was just started will still take.
+
+Checked on 2026-12-24 on the test PC (i9-14900F, RTX 4080 SUPER, 32 GB):
+- An iPhone 16 (iOS 27.0.1) and an iPhone Duo (iOS 27.1), and two iPhone 16, ran at once. One went on while the other was
+  shut down, and a second start of the same phone was refused. Their windows opened side by side.
+- Time until an app shows, median of 15 or 16 of iOS's own apps on an iPhone 16: 5.5 s with one phone running alone; 4.0 and
+  3.9 s on two phones with half of the fast cores each, both opening apps at the same moment (one run each, and those had opened
+  the apps just before). A second phone on the slower cores had not opened the 16 apps after more than four
+  minutes.
+- Two phones left 0.4 GB of the 32 GB free. A PC with less memory was not tried, nor were three phones or games.
+- The list, its new box and the question were used in the installed app. The menu item **Start another phone...**, which
+  opens that list, was not clicked itself.
+Making a phone is unchanged and uses the WSL tools archive of 0.5.67.
+
+## 0.5.68 — 2026-12-24
+
+### Fixed
+
+- At some starts iOS ran, but its window could not reach it: the status bar stayed at "iOS is starting",
+  and the menus, clock, unlock and shutdown did not work until the phone was started again. The window
+  tries to connect every few seconds from the start. When a try arrived while iOS's control service
+  (vphoned) was just opening its port, iOS dropped the port without telling vphoned, and refused every later
+  connection. The emulator now finds out harmlessly whether the port is open, and connects only when it
+  has been open for three seconds. vphone-cli found this cause and changed vphoned; the change here is in the
+  emulator, so phones that are already made have it too.
+- The 0.5.67 notes said the control service "was not listening" at such a start. By the phone's own log it had
+  started to listen; iOS had dropped its port.
+
+Checked on 2026-12-24 on the test PC (i9-14900F, RTX 4080 SUPER, an iPhone 16 with iOS 27.0.1): with 0.5.67's
+emulator 1 of 20 starts could not be reached; with the fix, 42 of 42 could (these waited one second instead of three).
+To provoke the fault, up to 150 connections a second were tried from the start on: 2 of 12
+starts could not be reached with 0.5.67's emulator, and all 12 could with the released one. The installed 0.5.68
+passed `tools/smoke.py` on an iPhone 16 and an iPhone Duo, one start each.
+Making a phone is unchanged and uses the WSL tools archive of 0.5.67.
+
+## 0.5.67 — 2026-12-24
+
+### Changed
+
+- Making an iPhone Duo took 28 minutes on the test PC instead of 48, without the downloads. Its processor
+  needs 4 GB of iOS's shared system cache changed, and those changes went back into the phone over the
+  emulated USB cable for 22 minutes. They now go over the virtual disk that 0.5.65 brought in, in half a
+  minute, and every byte is read back and compared. If that fails, the maker says so and uses the old way.
+  An iPhone 16 needs few such changes and takes as long as before (23 minutes).
+
+### Fixed
+
+- A virtual device could stop for good at any start of iOS, or of the system that installs it. iOS's
+  driver for virtual devices tells the emulator one address for a queue's list of finished requests
+  and reads another when that queue happens to lie across a 4 KB boundary in memory: one address leaves out the
+  length of the list before it. The emulator then wrote where iOS never looked. It now writes where iOS
+  reads. While a phone was made this showed as "Device failed to enter restore mode" or an SSH
+  ramdisk that never answered: 5 of 34 starts of an iPhone Duo's restore system failed that way on the test PC, and
+  none of 29 with the fix, in 3 of which it corrected the USB device's address. Sound and the battery are
+  affected in the same way. The hang of iOS's control service (vphoned) at some starts is something else
+  and is not fixed: it came once in seven starts with this version, with nothing to correct; the
+  connection to iOS worked, but the service was not listening.
+- If the system that installs iOS does start and not answer, the maker now starts it again after about 20
+  seconds. Before, it waited minutes, and half an hour in the setting-up step.
+- Needs the new WSL tools archive, which the maker fetches by itself.
+
+Checked on 2026-12-24 on the test PC (i9-14900F, RTX 4080 SUPER) with the released tools archive: an iPhone 16
+with iOS 27.0.1 and an iPhone Duo with iOS 27.1 made from nothing with the firmware already downloaded, first
+starts finished after 7 and 8 minutes, all their apps (258 and 260) there. The iPad mini was not made
+with it, and the maker's new start after 20 seconds was only tried with stand-ins.
+With the installed app `tools/smoke.py` passed on the iPhone 16. On the Duo it did not: in one run Safari's
+start got no answer within a minute, and in the next Safari, Settings and Weather opened and drew
+correctly, but the graphics library refused one render pipeline (framebuffer fetch). The graphics
+libraries are those of 0.5.66.
+
 ## 0.5.66 — 2026-12-23
 
 ### Changed
@@ -1611,7 +1749,6 @@ driver timeout, in both `fallback` and `copy` modes. This version has no fix for
   which downloads the new tools archive (the phone above was made by running the WSL scripts
   directly); the maker on a PC whose default WSL architecture is 1 (WSL 1 is not available on the
   test machine); metal2vulkan's own tests.
-
 
 ## 0.5.9 — 2026-12-10
 
