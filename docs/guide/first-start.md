@@ -21,7 +21,7 @@ The archive contains Apple software and personal data; do not share or publish i
 
 ## Wait for iOS
 
-A newly made phone has not started in WSL. Its first start happens on Windows.
+A newly made phone has not started yet. Its first start happens on Windows.
 The window waits for iOS to prepare its data and shows
 **First start: iOS is preparing its data (N of about 7 min)**. Let it finish. N counts from the
 start of the emulator; 7 minutes is what the whole first start took on the test machine (a phone made

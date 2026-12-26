@@ -210,12 +210,63 @@ administrator rights were needed for it. The code is in
 - The disk from the second run went back into WSL for the step after the restore. The phone it gave was started on Windows: 444
   seconds to the end of the first start, all 258 apps there, 16 of 16 opened, no crash.
 
-What still needs Linux, by a look at the sources:
+What still needed Linux after this first trial, by a look at the sources (the third trial below did it all on Windows):
 
 | Part | What ties it to Linux |
 |---|---|
-| Preparing and patching the firmware (`vphone-cli fw prepare`, `fw patch`) | Part of the 99,000 lines of Swift of vphone-cli, which mostly compute. It has not been built on Windows. One patch rewrites a file inside the restore ramdisk's APFS image through a kernel module |
-| The SSH ramdisk | Files are added to an APFS image through the same module. This is the hard part: there is no APFS writer for Windows here |
+| Preparing and patching the firmware (`vphone-cli fw prepare`, `fw patch`) | Part of the 99,000 lines of Swift of vphone-cli, which mostly compute. It has not been built on Windows. One patch rewrites a file inside the restore ramdisk's APFS image; the second trial's code can do that |
+| The SSH ramdisk | Nothing any more, see the second trial below. Its trust cache and the patch of the restore TXM still come from vphone-cli and Python scripts |
 | Changing the installed system (`cfw install`) | Reaches the phone through SSHFS mounts; SFTP could take their place. The cryptex images are read through the APFS module |
 
 Not tried: an iPhone Duo or an iPad mini, a slower PC, a restore that breaks off part way.
+
+### Second trial: the ramdisks without the APFS kernel module
+
+The same day, the images that the kernel module was needed for were changed on Windows. A Python program reads all
+records of the volume, changes them in memory and writes the volume's trees and block counts anew, without mounting it.
+
+- The SSH ramdisk: 548 files, 108 folders and 48 links were added to Apple's restore ramdisk in under a second. Read back, all 2,645 entries
+  have the same contents, modes and owners as in the image that the Linux module made.
+- The emulated phone started from that image on Windows and answered over SSH as root about 24 seconds later. 141 of the
+  added files, read inside it, were byte for byte the same.
+- The restore ramdisk, made from Apple's original in the same way with the option that the maker adds, installed iOS 27.0.1 in 8 min 33 s.
+  The start log shows that iOS read the option. This phone was not taken through the step after the restore.
+
+Only volumes that are not sealed, not encrypted and not in use can be changed this way, and only this ramdisk was tried.
+
+### Third trial: a whole phone without WSL
+
+Still on 2026-12-24, vphone-cli was built for Windows and the remaining steps were put together. The code is in
+[experiments/I-vphone-cli-on-windows](https://github.com/atomsprout/vphone-windows/tree/main/experiments/I-vphone-cli-on-windows) and
+[experiments/J-phone-without-wsl](https://github.com/atomsprout/vphone-windows/tree/main/experiments/J-phone-without-wsl).
+
+- vphone-cli's firmware tooling, 99,000 lines of Swift, builds with Swift 6.4.4 for Windows. A layer of about a thousand lines gives the
+  Unix file calls their meaning, and about 30 of its files get small changes or a replacement.
+- It writes the same firmware: of 186 files, 184 were byte for byte those that the Linux build had written. The other two were the restore
+  ramdisk, which the Linux run had since given an option, and the manifest that holds its digest.
+- The step after the restore reaches the phone over SFTP from inside the program, in place of SSHFS. Its log names the same changes to iOS as
+  the Linux run's.
+- An iPhone 16 with iOS 27.0.1 and a new identity was made in one go from the two firmware files, in 15 min 12 s. In WSL that day the
+  same took about 18 minutes, and 5 more to copy the phone to Windows.
+
+| Step | Time on the test PC |
+|---|---|
+| Prepare the firmware | 13 s |
+| Patch it | 38 s |
+| Install iOS | 9 min 19 s |
+| Start the SSH ramdisk, copy the system images into the phone | 3 min 8 s |
+| Change the installed system | 1 min 36 s |
+| Finish | 16 s |
+
+Two phones were made this way, the first one step by step while the programs were being corrected. Both were started on
+Windows: first starts of 424 and 444 seconds, all 258 apps there, 16 of 16 opened on each, no crash.
+
+Not done: downloads and checks of the firmware and the other parts, going on after a stop, the maker's window, an installer with the Swift
+runtime and the other libraries. Not tried: an iPhone Duo or an iPad mini, another PC, a slow one, a PC without the development tools.
+
+### 0.6.0: the maker does it this way
+
+Added on 2026-12-25. The app's **Make** buttons now make a phone like this, with the programs in the installer; the code is in
+[maker/](https://github.com/atomsprout/vphone-windows/tree/main/maker). Since the third trial: the downloads with their checks, going on
+after a stop, new tries when a restore fails, a small SSH client in place of Windows' own, which is an optional part, and
+ports that do not collide with iTunes. What was checked is in the [changelog](https://github.com/atomsprout/vphone-windows/blob/main/CHANGELOG.md).
