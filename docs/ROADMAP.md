@@ -13,7 +13,7 @@ Three goals:
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.6.1, 2026-12-27)
+## Where it stands (0.6.2, 2026-12-31)
 
 What there is now:
 
@@ -31,34 +31,53 @@ What there is now:
 - **Graphics cards:** only NVIDIA is tested here. Radeon RX 9000, RX 7700 XT and RX 5600 XT, and an Intel Arc A770 reached the
   Home Screen for users, some with faults in the picture; each family has its own defaults since.
 
-Open issues on 2026-12-27:
+Open issues on 2026-12-31:
 
 | Issue | What | State |
 |---|---|---|
-| [65](https://github.com/atomsprout/vphone-windows/issues/65) | The emulator stops: `setViewportTransformEnabled` refused | 0.6.1 goes on past the call; the app is not known. Waiting for the reporter |
+| [65](https://github.com/atomsprout/vphone-windows/issues/65) | The emulator stops: `setViewportTransformEnabled` refused | 0.6.1 goes on past the call. The reporter saw it when opening Telegram; asked whether 0.6.1 still stops there |
+| [66](https://github.com/atomsprout/vphone-windows/issues/66) | "The Vulkan device was lost" on a GeForce GT 710 | A Kepler card far below anything tested; asked for safe mode and the driver version |
+| [69](https://github.com/atomsprout/vphone-windows/issues/69) | `duetexpertd` stops again and again: "Failed to initialize datavault" | Seen on an iPhone 16 too (26 reports in a few hours); the phone stays usable. Known issue, cause not looked into |
 | [58](https://github.com/atomsprout/vphone-windows/issues/58) | Making a phone stops on a Xeon E5645 of 2010 | Fixed in 0.5.70: the emulator used an AVX instruction. Waiting for the reporter |
 | [56](https://github.com/atomsprout/vphone-windows/issues/56) | Sending the ramdisk to an iPhone Duo fails | Asked to try 0.5.70; 0.5.67 and 0.5.70 fixed two faults that may be this one, not confirmed |
 | [52](https://github.com/atomsprout/vphone-windows/issues/52) | Purple blocks in a Flutter app on an Intel Arc | Probably fixed by 0.5.53; waiting for the reporter |
 | [43](https://github.com/atomsprout/vphone-windows/issues/43) | Wish: a device frame | In for the iPhone 16; the iPhone Duo has none yet |
 
-## Next versions (planned 2026-12-25)
+## Next versions (planned 2026-12-30)
 
 In this order. Each ships when its "done when" holds on the test PC or, for hardware we do not have, when a reporter has
 tried it.
 
 | | Theme | Done when |
 |---|---|---|
-| 1 | A download that Windows trusts | It is decided whether releases are code-signed (free for open source at SignPath, or bought). Defender's detection of 0.5.66 (issue 64) was gone for its reporter with 0.5.71; SmartScreen still warns about an unsigned installer |
-| 2 | The new maker on other PCs | Several users have made a phone with 0.6.0, and what stops others is found and fixed. Then the way in WSL can go |
-| 3 | A smaller first download | Only if it is possible to fetch parts of Apple's firmware: a phone uses about 9 of the 12 GB. Looked into and decided |
+| 0.6.3 | The phone's disk written from the firmware | A research note says yes, no or partly to one question: can the maker write a startable `Disk.img` from the IPSW on Windows, with our own APFS code, instead of installing iOS through a restore in the emulator? The hard parts are what the boot chain checks: SEP, nvram, signed and personalised files. If yes, a prototype makes an iPhone 16 that reaches its Home Screen. The aim, not promised, is under 5 minutes without the downloads instead of 15. May take more than one version |
+| 0.6.4 | The phone and Windows together | A folder shared by Windows and iOS, seen in the Files app; the PC's webcam as the phone's camera, which has no picture today |
+
+Why 0.6.3: on 2026-12-30 a different design that does not install iOS at all (iBolo64, whose system-call layer stands in
+for XNU) imported its firmware in about 2 minutes on the test PC. Ours runs Apple's own kernel and needs a real disk,
+which is why apps that crashed there (osu! and RetroArch) run here, but it is also why making a phone takes 15 minutes.
+
+Left open by 0.6.2 (added 2026-12-31), to be done alongside 0.6.3:
+
+- Paste by hand in an iOS text field after copying on the PC, and copy by hand in iOS; 0.6.2 checked the clipboard with
+  real focus changes and control calls, not with iOS's own menu. Only text is shared; pictures are not planned.
+- Click the window's **Shut down** menu item and time it; it runs the same code as `-Stop`, which was timed.
+- What is left of a shutdown (about 4 to 5 s of iOS stopping its services, 3 s of unmounting and the SEP, 2 s for the
+  emulator to exit) is left as it is unless a cause is found as CommCenter was.
+- Issue 69: why `duetexpertd` cannot open its data vault, if it can be found without changing iOS.
+- Issues 58, 56, 65 and 66: whatever their reporters send.
+
+Also open, without a version: a smaller first download, only if it is possible to fetch parts of Apple's firmware (a phone
+uses about 9 of the 12 GB); the way in WSL can go once enough users have made a phone without it.
 
 After these, with a new lead or the hardware: ETPad and Phira's letters
 ([what was found](compatibility.md#etpad-and-phira-what-was-found)), a game controller tried with a real one, the iPhone Duo's frame.
 
 AMD and Intel cards are checked only by reporters.
 
-Kept aside: the start from a saved state (set aside 2026-12-12), Apple Watch (2026-12-10), and a
-faster memory path in the translator (months of work for an unmeasured gain). Details of each
+Kept aside: the start from a saved state (set aside 2026-12-12), Apple Watch (2026-12-10), a
+faster memory path in the translator (months of work for an unmeasured gain), and measuring whether translated code
+kept from one start to the next, or a lower idle cost, would pay (skipped 2026-12-30). Details of each
 are further down.
 
 Upstream: some of our fixes could go back (QEMU clearing memory on a restart; vphone-linux's DFU waits; the two
@@ -107,7 +126,7 @@ What is known about speed, from this machine and from vphone-linux's own measure
 Host settings can help idle and scrolling. Launches remain limited by the guest's serial work;
 the new timings and the earlier figures were measured differently and are not a speedup ratio.
 
-## Released from 0.5.41 to 0.6.1, with what was asked of each
+## Released from 0.5.41 to 0.6.2, with what was asked of each
 
 | Version | Theme | Done when |
 |---|---|---|
@@ -138,6 +157,7 @@ the new timings and the earlier figures were measured differently and are not a 
 | 0.5.71 | A second phone by copying (released 2026-12-24) | Planned with a phone kept unstarted; a trial showed that a phone in use can be copied and given a new ECID. 14 seconds for 20 GB on the test PC |
 | 0.6.0 | Making a phone without WSL (released 2026-12-25) | Done when a PC without WSL or developer tools makes an iPhone 16 and an iPhone Duo. Done on the test PC with only Windows' own programs on the path, and an iPad mini too; no other PC was tried |
 | 0.6.1 | Issue 65, and the new maker on weaker PCs (released 2026-12-27) | The emulator goes on past `setViewportTransformEnabled:NO` instead of stopping. The maker, run on 4 efficiency cores without AVX and on 2 efficiency cores, made an iPhone 16 in 28 and 41 minutes |
+| 0.6.2 | Users' reports, a shared clipboard, a quicker shutdown (released 2026-12-31) | Issues 65, 66, 67 and 69 answered; 58 and 56 still wait. **Phone > Share clipboard with Windows** shares copied text both ways through vphoned, checked with real focus changes. Shutdowns took up to 21 s because CommCenter sometimes did not stop; it is now ended first, and `-Stop` took 11 and 14 s. Releases stay unsigned (see below) |
 
 ## The order of work
 
@@ -216,7 +236,7 @@ speed and games.
 | 0.5.69 | Several phones at once (released) | Pull request 63; two phones share the fast cores when asked |
 | 0.5.70 | Processors without AVX (released) | Phones can be made and run on them; a crash of the emulator is named at once |
 | 0.5.71 | A second phone by copying (released) | No second installation of iOS and no first start |
-| Next | See [Next versions](#next-versions-planned-2026-12-25) | |
+| Next | See [Next versions](#next-versions-planned-2026-12-30) | |
 | Later | Apple TV | Experiments first; see below |
 
 On 2026-12-08, 0.5.7 was put before faster creation: most recent reports are about phones that
@@ -291,6 +311,13 @@ No ready-made phone folder will be offered; see
 ## Waiting for something outside the project
 
 - Signing the installer needs a code-signing certificate. The installer is not signed.
+  Decided on 2026-12-31 for 0.6.x: releases stay unsigned. SignPath Foundation signs open-source
+  projects for free, but only builds made by a CI service from the public source, and it is named
+  as the publisher; our releases are built on one PC with `build/build.sh` and
+  `installer/build.ps1`, which take MSYS2 and hours of build time. A bought certificate costs a
+  yearly fee and names a verified person or company. Neither stops SmartScreen's warning at once:
+  it goes when a certificate or file has built up reputation. Asked again if releases come to
+  be built in GitHub Actions.
 - Opening an exported phone on a second PC needs another PC and remains unverified.
 - AMD/Intel GPUs, other CPUs and Windows 10 need suitable hardware and remain unverified.
 - Offer the fork fixes upstream, including kernel Makefile and GPU driver checks;
@@ -1100,7 +1127,7 @@ If it is taken up again:
 
 ### Open after 0.5.35, in the order they will be done
 
-(2026-12-13: what is left of this list is in [Next versions](#next-versions-planned-2026-12-25)
+(2026-12-13: what is left of this list is in [Next versions](#next-versions-planned-2026-12-30)
 near the top. The first item is done: 0.5.36 fixed making a phone, and issues 38 and 39 were
 confirmed by their reporter.)
 
